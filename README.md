@@ -3,12 +3,12 @@
 Frankle, Dziugaite, Roy & Carbin (2020) methods applied to the ECMWF-MOOC "simple forecasting" CNN
 (`ex_Simple_Forecasting.ipynb`), ported to PyTorch.
 
-Questions: (1) do runs with different SGD noise become *stable* after some point in training?
+Questions: (1) does the model become *stable* to SGD noise after some point in training?
 (2) does stability mean the outcome lies in a linearly connected region? (3) does IMP (with rewinding)
 find sparse subnetworks that train to full accuracy?
 
 ## Current setting (defaults in `lmc/core.py`)
-**LeNet-style (paper Table 1, LeNet row):** Adam, constant learning rate, no BatchNorm, no schedule, no warmup.
+Adam, constant learning rate, no BatchNorm, no schedule, no warmup.
 24 h lead; CNN 64 ch x 6 conv layers, 5x5, ELU, periodic padding in longitude (413k params); batch 32, T = 25,300.
 24 h baselines on test: persistence 602.8, climatology 820.9. Adam lr 1e-4: 286.1.
 T = 25,300 is fixed by decision (still improving ~7 RMSE per 5k steps at the end; constant-lr jitter +-3-4).
@@ -30,6 +30,7 @@ jobs, deleted and rerun). Not affected: k=0 (fresh optimizer), baselines, IMP (o
 ## Setup
 - Data: WeatherBench 5.625° z500, 6-hourly, 1979-2018 (`data/z500_6h_5.625deg.nc`, built by `lmc/prep_data.py`).
   Train 1979-2015, valid 2016, test 2017-2018; lead time configurable (24 h used); global mean/std normalization from train.
+    - Credit to Mariana Clare's simple forecasting example notebook: [link to notebook](https://github.com/ecmwf-training/ml-examples/blob/develop/ex_Simple_Forecasting.ipynb)
 - Error metric: latitude-weighted RMSE in m²/s² (notebook's `computed_weighted_rmse`). Loss: MSE (normalized).
   5-day baselines on test: persistence 1033, climatology 820.5.
 - SGD noise = data order (`data_seed`); initialization fixed by `init_seed`. cuDNN deterministic: identical
@@ -40,6 +41,7 @@ jobs, deleted and rerun). Not affected: k=0 (fresh optimizer), baselines, IMP (o
   For IMP rewinding the optimizer is reset at k (as in open_lth).
 - IMP: global magnitude pruning of all conv weights (biases not pruned), 20%/level, rewind to W_k.
   Controls: random pruning (layerwise-shuffled mask on W_k), random reinit (IMP mask on fresh init).
+
 
 ## Code
 | file | what |
