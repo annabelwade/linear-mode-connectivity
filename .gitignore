@@ -1,0 +1,13 @@
+# local-only (SCC paths)
+run_job.sh
+logs/
+
+# other repo / large data / outputs
+open_lth/
+data/
+runs/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Frankle et al. 2019*.pdf
